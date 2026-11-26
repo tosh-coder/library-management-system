@@ -1,5 +1,6 @@
 
 import { PrismaClient } from '@prisma/client';
+import * as bcrypt from 'bcrypt';
 
 const prisma = new PrismaClient();
 
@@ -126,6 +127,43 @@ const books = [
 ];
 
 async function main() {
+  const hashedLibrarianPassword = await bcrypt.hash(
+    'LibrarianDemo123!',
+    10,
+  );
+
+  const hashedPatronPassword = await bcrypt.hash(
+    'PatronDemo123!',
+    10,
+  );
+
+  await prisma.user.upsert({
+    where: { email: 'librarian@library.local' },
+    update: {
+      password: hashedLibrarianPassword,
+      role: 'LIBRARIAN',
+    },
+    create: {
+      email: 'librarian@library.local',
+      name: 'Demo Librarian',
+      password: hashedLibrarianPassword,
+      role: 'LIBRARIAN',
+    },
+  });
+
+  await prisma.user.upsert({
+    where: { email: 'patron@library.local' },
+    update: {
+      password: hashedPatronPassword,
+      role: 'PATRON',
+    },
+    create: {
+      email: 'patron@library.local',
+      name: 'Demo Patron',
+      password: hashedPatronPassword,
+      role: 'PATRON',
+    },
+  });
   for (const genre of genres) {
     await prisma.genre.upsert({
       where: { name: genre.name },
