@@ -1,16 +1,24 @@
 
 # Library Management System
 
-A library management backend built with NestJS, TypeScript, Prisma, and PostgreSQL.
+This is a library management system I built to manage books and their related information. It has a backend API and a frontend where users can browse the available books.
 
-The system keeps track of books, their genres, library users, and reviews. Prisma is used to define the database structure and manage communication with PostgreSQL.
+Users can search for books by title or author, filter them by genre, and view more information about each book.
 
 ## Technologies Used
 
+**Backend**
 - NestJS
 - TypeScript
-- Prisma ORM
+- Prisma
 - PostgreSQL
+
+**Frontend**
+- React
+- JavaScript
+- Vite
+- React Router
+- CSS
 
 ## Project Structure
 
@@ -18,19 +26,20 @@ The system keeps track of books, their genres, library users, and reviews. Prism
 library-management-system/
 ├── api/
 │   ├── prisma/
-│   │   ├── schema.prisma
-│   │   └── seed.ts
 │   ├── src/
-│   │   ├── prisma/
-│   │   │   ├── prisma.module.ts
-│   │   │   └── prisma.service.ts
-│   │   └── app.module.ts
 │   ├── .env.example
 │   └── package.json
+├── client/
+│   ├── src/
+│   │   ├── components/
+│   │   └── pages/
+│   ├── .env.example
+│   └── package.json
+├── .gitignore
 └── README.md
 ```
 
-## Getting Started
+## Running the Project
 
 ### 1. Clone the repository
 
@@ -39,64 +48,114 @@ git clone <repository-url>
 cd library-management-system
 ```
 
-### 2. Install dependencies
+### 2. Set up the backend
+
+Move into the API folder and install the dependencies:
 
 ```bash
 cd api
 npm install
 ```
 
-### 3. Set up the database connection
-
-Create your local environment file:
+Create a local environment file:
 
 ```bash
 cp .env.example .env
 ```
 
-Open `.env` and add your PostgreSQL connection string as the value of `DATABASE_URL`.
+Add your PostgreSQL connection string to the `DATABASE_URL` field in the `.env` file.
 
-Keep this file private. Do not commit your database credentials to GitHub.
+### 3. Set up the database
 
-### 4. Apply database migrations
+Run the database migrations:
 
 ```bash
-npx prisma migrate dev --name init
+npx prisma migrate dev
 ```
 
-### 5. Generate Prisma Client
+Generate Prisma Client:
 
 ```bash
 npx prisma generate
 ```
 
-### 6. Add sample data
+Add the sample data:
 
 ```bash
 npx prisma db seed
 ```
 
-The seed script adds four genres and sixteen books. It uses upsert operations so that running it again does not create duplicate records.
+The seed file adds sample genres and books to the database.
 
-### 7. Start the development server
+### 4. Start the backend
 
 ```bash
 npm run start:dev
 ```
 
-## Schema Decisions
+The API will be available at:
 
-I used a separate `Genre` model and connected it to `Book` through `genreId`.
+`http://localhost:3000`
 
-This means a genre can have several books, but each book belongs to one genre. Rather than storing the same genre name repeatedly in every book record, the database stores the genre once and references it using a foreign key.
+Leave this terminal running.
 
-This keeps the data consistent and makes it easier to update genre names or find all books belonging to a particular genre.
+### 5. Set up the frontend
 
-## Relational Databases and Document Databases
+Open another terminal and move into the client folder:
 
-One difference is how relationships are handled. In this project, Prisma uses foreign keys to connect records across relational tables. In a document database, related information can instead be embedded within a document.
+```bash
+cd ../client
+```
 
-## Reviews
+Install the dependencies:
 
-The `Review` model connects a book with the user who reviewed it. Each review stores a rating, an optional comment, and the date it was created.
+```bash
+npm install
+```
+
+Create the frontend environment file:
+
+```bash
+cp .env.example .env
+```
+
+Make sure the `.env` file contains:
+
+```env
+VITE_API_URL=http://localhost:3000
+```
+
+### 6. Start the frontend
+
+```bash
+npm run dev
+```
+
+Open the local address shown in the terminal, usually:
+
+`http://localhost:5173`
+
+Both the backend and frontend need to be running for the application to work properly.
+
+## Features
+
+- View books in the library.
+- Search by book title or author.
+- Filter books by genre.
+- Sort books by title or author.
+- View individual book details.
+- Check the total number of copies and their availability.
+- Display loading and error messages when needed.
+
+## Database Design
+
+I used separate models for books and genres. Each book is connected to a genre through `genreId`. This allows several books to belong to the same genre without repeating the genre information in every book record.
+
+There is also a Review model that connects books with the users who review them. A review contains a rating, an optional comment, and the date it was added.
+
+## Relational and Document Databases
+
+This project uses PostgreSQL, which is a relational database. Information is stored in tables, and relationships are created using foreign keys.
+
+A document database works differently because it stores information in documents. Related information can be kept together inside a document instead of being connected through separate tables.
 
