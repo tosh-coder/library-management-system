@@ -126,6 +126,12 @@ const books = [
   },
 ];
 
+const spaces = [
+  { name: 'Study Room', capacity: 10 },
+  { name: 'Computer Lab', capacity: 20 },
+  { name: 'Conference Room', capacity: 15 },
+];
+
 async function main() {
   const hashedLibrarianPassword = await bcrypt.hash(
     'LibrarianDemo123!',
@@ -164,6 +170,7 @@ async function main() {
       role: 'PATRON',
     },
   });
+
   for (const genre of genres) {
     await prisma.genre.upsert({
       where: { name: genre.name },
@@ -195,7 +202,18 @@ async function main() {
     });
   }
 
+  for (const space of spaces) {
+    await prisma.space.upsert({
+      where: { name: space.name },
+      update: {
+        capacity: space.capacity,
+      },
+      create: space,
+    });
+  }
+
   console.log('Library seed completed.');
+  console.log('Seeded 4 genres, 16 books, 2 demo users and 3 spaces.');
 }
 
 main()
@@ -206,3 +224,4 @@ main()
   .finally(async () => {
     await prisma.$disconnect();
   });
+
