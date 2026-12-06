@@ -127,9 +127,10 @@ const books = [
 ];
 
 const spaces = [
-  { name: 'Study Room', capacity: 10 },
+  { name: 'Study Room A', capacity: 10 },
+  { name: 'Study Room B', capacity: 10 },
+  { name: 'Quiet Zone', capacity: 15 },
   { name: 'Computer Lab', capacity: 20 },
-  { name: 'Conference Room', capacity: 15 },
 ];
 
 async function main() {
@@ -213,7 +214,7 @@ async function main() {
   }
 
   console.log('Library seed completed.');
-  console.log('Seeded 4 genres, 16 books, 2 demo users and 3 spaces.');
+  console.log('Seeded 4 genres, 16 books, 2 demo users and 4 spaces.');
 }
 
 main()

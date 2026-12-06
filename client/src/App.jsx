@@ -1,3 +1,4 @@
+
 import { Routes, Route } from 'react-router-dom';
 import { ReadingListProvider } from './context/ReadingListContext';
 
@@ -10,6 +11,8 @@ import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
 import BorrowPage from './pages/BorrowPage';
 import SpaceBookingPage from './pages/SpaceBookingPage';
+import AdminBorrowRequestsPage from './pages/AdminBorrowRequestsPage';
+import AdminBookingsPage from './pages/AdminBookingsPage';
 
 function App() {
   return (
@@ -39,6 +42,24 @@ function App() {
           element={
             <ProtectedRoute>
               <BorrowPage />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/admin/borrow-requests"
+          element={
+            <ProtectedRoute requiredRole="LIBRARIAN">
+              <AdminBorrowRequestsPage />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/admin/bookings"
+          element={
+            <ProtectedRoute requiredRole="LIBRARIAN">
+              <AdminBookingsPage />
             </ProtectedRoute>
           }
         />

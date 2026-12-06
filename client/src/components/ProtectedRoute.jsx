@@ -1,8 +1,10 @@
+
 import { Navigate, useLocation } from 'react-router-dom';
 
-function ProtectedRoute({ children }) {
+function ProtectedRoute({ children, requiredRole }) {
   const location = useLocation();
   const token = localStorage.getItem('token');
+  const role = localStorage.getItem('role');
 
   if (!token) {
     return (
@@ -12,6 +14,10 @@ function ProtectedRoute({ children }) {
         state={{ from: location }}
       />
     );
+  }
+
+  if (requiredRole && role !== requiredRole) {
+    return <Navigate to="/" replace />;
   }
 
   return children;

@@ -33,14 +33,13 @@ function BorrowPage() {
         }),
       });
 
+      clearList();
       setMessage('Your borrow request was submitted successfully.');
     } catch (err) {
-      if (err.status === 404) {
-        setError(
-          'Borrow requests are not available yet. The backend endpoint still needs to be implemented.'
-        );
-      } else if (err.status === 401) {
+      if (err.status === 401) {
         setError('Your session has expired. Please log in again.');
+      } else if (err.status === 403) {
+        setError('You are not authorized to submit this request.');
       } else {
         setError(
           err.message || 'Unable to submit your borrow request. Please try again.'

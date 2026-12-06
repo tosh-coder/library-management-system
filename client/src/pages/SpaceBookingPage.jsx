@@ -1,3 +1,4 @@
+
 import { useState } from 'react';
 import { apiRequest, authHeaders } from '../api';
 
@@ -103,7 +104,7 @@ function SpaceBookingPage() {
     } catch (err) {
       if (err.status === 409) {
         setErrors({
-          submit: 'That slot is already booked',
+          submit: 'That slot is already booked. Please choose another time.',
         });
       } else if (err.status === 401) {
         setErrors({
@@ -111,8 +112,7 @@ function SpaceBookingPage() {
         });
       } else if (err.status === 404) {
         setErrors({
-          submit:
-            'Space booking is not available yet. The backend booking endpoint still needs to be implemented.',
+          submit: 'The selected library space could not be found.',
         });
       } else {
         setErrors({

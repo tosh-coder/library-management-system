@@ -1,17 +1,20 @@
+
 # Library Management System
 
-This is a library management system I built using NestJS, React, Prisma and PostgreSQL. It allows users to browse books, search for specific titles or authors, filter books by genre and view details about individual books.
+A library management system I built to make it easier to manage books, borrowing requests, and library space reservations.
 
-I have also added user registration and login, protected pages and a reading list where users can save books they are interested in.
+The project brings together a React frontend and a NestJS backend, with PostgreSQL handling the data through Prisma ORM.
+
+Users can explore the book catalogue, search for books, manage their reading lists, request books, and reserve library spaces. Librarians have additional access to manage borrowing requests, track returns, calculate fines, and view bookings.
 
 ## Technologies Used
 
 **Backend**
-- NestJS
-- TypeScript
-- Prisma
+- NestJS and TypeScript
 - PostgreSQL
-- JWT Authentication
+- Prisma ORM
+- JWT authentication and Passport.js
+- Jest for testing
 
 **Frontend**
 - React
@@ -21,64 +24,129 @@ I have also added user registration and login, protected pages and a reading lis
 - CSS
 - LocalStorage
 
-## Project Structure
+## What the Application Can Do
 
-```text
-library-management-system/
-├── api/
-│   ├── prisma/
-│   ├── src/
-│   ├── .env.example
-│   └── package.json
-├── client/
-│   ├── src/
-│   │   ├── components/
-│   │   ├── context/
-│   │   ├── pages/
-│   │   └── api.js
-│   ├── .env.example
-│   └── package.json
-├── .gitignore
-└── README.md
-```
-
-## Features
-
-### Book Catalogue
-- View the books available in the library.
-- Search for books by title or author.
+### Browse Books
+- View books available in the library.
+- Search by book title or author.
 - Filter books by genre.
-- Sort books by title or author.
-- Open a book to see more details.
-- Check the availability of books.
-- Show loading messages and errors when something goes wrong.
+- Sort the catalogue by title or author.
+- Open individual book pages to see more details.
+- Check book availability.
 
 ### User Accounts
-- Create a new account.
-- Log in using an email and password.
-- Save the login token in LocalStorage.
-- Restrict certain pages to logged-in users.
-- Redirect users to the login page when they try to access protected pages without logging in.
-- Log out of an account.
+- Create an account and log in.
+- Authenticate users using JWT.
+- Protect pages that require login.
+- Separate patron and librarian permissions.
+- Log out securely from the application.
 
-### Reading List
-- Add books to a reading list.
-- Prevent the same book from being added more than once.
-- Remove books from the list.
-- Clear the entire list.
-- Show the number of saved books in the navigation bar.
+### Reading Lists
+- Add books to a personal reading list.
+- Avoid adding the same book more than once.
+- Remove individual books or clear the entire list.
 - Keep saved books after refreshing the page.
-- Allow guests to create a reading list before logging in.
-- Merge a guest's reading list with their account list after login.
+- Use a reading list without logging in.
+- Merge a guest reading list with an account after login.
 
-### Space Booking and Borrowing
-- A form for booking library spaces.
-- A page for viewing and managing saved books before making a borrow request.
-- Form validation and messages for unavailable backend services.
+### Borrowing and Returns
+- Submit requests for one or more books.
+- View personal borrowing requests.
+- Let librarians view and manage all requests.
+- Update borrowing statuses.
+- Automatically assign a 14-day borrowing period when a request is marked as borrowed.
+- Record when books are returned.
+- Calculate fines for overdue returns.
 
-**Current limitation:** The frontend pages for space booking and borrowing are in place, but their backend API endpoints have not yet been developed. These requests cannot be completed until the backend functionality is added.
+### Library Space Reservations
+- Choose a library space to reserve.
+- Select a date and time.
+- Check that the end time is later than the start time.
+- Prevent overlapping confirmed bookings.
+- View personal reservations.
+- Allow librarians to see all reservations.
+- Return a `409 Conflict` response when someone tries to book an already reserved time slot.
 
-## How to Run the Project
+### Librarian Features
+- Access pages restricted to librarians.
+- Review and update borrowing requests.
+- Track return dates and outstanding fines.
+- View reservations with patron and space details.
+
+## How Fines Are Calculated
+
+The system uses a daily fine rate of **KES 10**.
+
+- Books returned on or before their due date have no fine.
+- Late days are rounded up to whole days.
+- The fine is calculated using:
+
+`Fine = Number of late days × KES 10`
+
+For example, returning a book one day late results in a fine of KES 10.
+
+## API Endpoints
+
+The backend runs at:
+
+`http://localhost:3000`
+
+### Borrow Requests
+
+| Method | Endpoint | Access |
+|---|---|---|
+| POST | `/borrow-requests` | Logged-in users |
+| GET | `/borrow-requests/mine` | Logged-in users |
+| GET | `/borrow-requests` | Librarians |
+| PATCH | `/borrow-requests/:id` | Librarians |
+
+Librarians can filter requests by status:
+
+`GET /borrow-requests?status=PENDING`
+
+Available statuses:
+
+`PENDING`, `APPROVED`, `BORROWED`, `RETURNED`, `OVERDUE`, `REJECTED`
+
+### Space Bookings
+
+| Method | Endpoint | Access |
+|---|---|---|
+| POST | `/bookings` | Logged-in users |
+| GET | `/bookings/mine` | Logged-in users |
+| GET | `/bookings` | Librarians |
+
+A booking includes the selected space, date, start time, and end time.
+
+If the requested time overlaps an existing confirmed booking, the API responds with `409 Conflict`.
+
+### Authentication
+
+Protected endpoints require a valid JWT access token in the request header:
+
+`Authorization: Bearer YOUR_ACCESS_TOKEN`
+
+Librarian endpoints also check the user's role on the backend. Hiding a page in the frontend alone does not grant or restrict API access.
+
+## Database Structure
+
+The application uses PostgreSQL, with Prisma ORM managing the database models and relationships.
+
+The main models are:
+
+- **User** – stores account information and user roles.
+- **Genre** – organizes books into categories.
+- **Book** – stores book details and availability.
+- **Review** – stores user reviews for books.
+- **BorrowRequest** – tracks borrowing requests, due dates, returns, and fines.
+- **Space** – stores information about library spaces.
+- **Booking** – records reservations made by users.
+
+These models are connected through database relationships to keep related information organized and consistent.
+
+## Getting Started
+
+Follow these steps to run the project locally.
 
 ### 1. Clone the repository
 
@@ -89,126 +157,109 @@ cd library-management-system
 
 ### 2. Set up the backend
 
-Go into the API folder and install the required packages:
-
 ```bash
 cd api
 npm install
-```
-
-Create your local environment file:
-
-```bash
 cp .env.example .env
 ```
 
-Open the `.env` file and add your PostgreSQL connection string to `DATABASE_URL`. Also check the example file for any other required environment variables.
+Open `api/.env` and configure your PostgreSQL connection string and JWT secret.
 
-### 3. Set up the database
+Keep your actual environment variables private. Do not commit your `.env` file.
 
-Run the migrations:
+### 3. Prepare the database
+
+Run the migrations and seed the database:
 
 ```bash
 npx prisma migrate dev
-```
-
-Generate Prisma Client:
-
-```bash
 npx prisma generate
-```
-
-Add the sample books and genres:
-
-```bash
 npx prisma db seed
 ```
 
-### 4. Run the backend
+The seed script adds sample users, genres, books, and library spaces. It uses upserts so the seed can be run again without unnecessarily duplicating those records.
+
+### 4. Start the backend
 
 ```bash
 npm run start:dev
 ```
 
-The backend runs at:
+The API will be available at:
 
 `http://localhost:3000`
 
-Keep this terminal open.
-
 ### 5. Set up the frontend
 
-Open a second terminal and go to the client folder:
+Open a second terminal and navigate to the client directory:
 
 ```bash
-cd ~/Projects/library-management-system/client
-```
-
-Install the packages:
-
-```bash
+cd client
 npm install
-```
-
-Create the frontend environment file:
-
-```bash
 cp .env.example .env
 ```
 
-Make sure it contains:
+Set the API address in `client/.env`:
 
 ```env
 VITE_API_URL=http://localhost:3000
 ```
 
-### 6. Run the frontend
+### 6. Start the frontend
 
 ```bash
 npm run dev
 ```
 
-Open the address shown in your terminal, usually:
+Open the application in your browser:
 
 `http://localhost:5173`
 
-Remember to keep both the backend and frontend running while using the application.
+Keep both the backend and frontend running while using the application.
 
-## Testing
+## Running Tests
 
-To check the frontend for linting errors, run:
+### Backend tests
+
+From the `api` directory:
+
+```bash
+npm test
+```
+
+To run the fine calculator tests separately:
+
+```bash
+npm test -- --runInBand src/borrow-requests/fine-calculator.spec.ts
+```
+
+### Frontend checks
+
+From the `client` directory:
 
 ```bash
 npm run lint
-```
-
-To check whether the frontend builds successfully, run:
-
-```bash
 npm run build
 ```
 
-Both commands should be run from the `client` directory.
+## Postman Collection
 
-## Database Design
+The Postman collection is located at:
 
-I used PostgreSQL to store the project data.
+`api/docs/postman_collection.json`
 
-Books and genres are stored separately, with each book linked to a genre using `genreId`. This makes it easier to organise books without having to repeat genre information for every record.
-
-The database also has a Review model that connects books with users. Reviews can contain a rating, an optional comment and the date the review was added.
-
-## Relational and Document Databases
-
-This project uses a relational database called PostgreSQL. Data is organised into tables, and the tables are connected through relationships and foreign keys.
-
-A document database stores data differently. Instead of using related tables, it stores information in documents, where related details can be kept together.
+Import it into Postman to try out the API endpoints.
 
 ## Development Progress
 
-I worked on the project in stages:
+I built the system in stages, adding features as the project developed:
 
 - **Week 1:** Set up the backend and database.
-- **Week 2:** Worked on the database models, authentication and API endpoints.
-- **Week 3:** Built the React frontend and connected it to the book catalogue API.
-- **Week 4:** Added the reading list, login and registration pages, protected routes, navigation and the frontend for space booking and borrowing.
+- **Week 2:** Added database models, authentication, and backend endpoints.
+- **Week 3:** Built the React frontend and connected the book catalogue to the API.
+- **Week 4:** Added registration, login, reading lists, protected routes, and the borrowing and space-booking pages.
+- **Week 5:** Implemented borrowing requests, return tracking, fine calculation, space-booking APIs, booking conflict checks, and librarian management pages.
+
+---
+
+This project is an ongoing practical exercise in building and connecting a full-stack application, from database design and API development to frontend integration and testing.

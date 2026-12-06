@@ -6,12 +6,14 @@ function Navbar() {
   const { count, setGuestAccount } = useReadingList();
 
   const isLoggedIn = Boolean(localStorage.getItem('token'));
+  const role = localStorage.getItem('role');
 
   const location = useLocation();
   const navigate = useNavigate();
 
   function handleLogout() {
     localStorage.removeItem('token');
+    localStorage.removeItem('role');
     setGuestAccount();
     navigate('/');
   }
@@ -35,6 +37,18 @@ function Navbar() {
         <Link to="/borrow">
           Reading List ({count})
         </Link>
+
+        {isLoggedIn && role === 'LIBRARIAN' && (
+          <>
+            <Link to="/admin/borrow-requests">
+              Manage Borrow Requests
+            </Link>
+
+            <Link to="/admin/bookings">
+              Manage Bookings
+            </Link>
+          </>
+        )}
 
         {isLoggedIn ? (
           <button

@@ -46,8 +46,13 @@ function LoginPage() {
         if (profile?.userId) {
           setAccount(profile.userId);
         }
+
+        if (profile?.role) {
+          localStorage.setItem('role', profile.role);
+        }
       } catch (profileError) {
         console.error('Unable to load account profile:', profileError);
+        localStorage.removeItem('role');
       }
 
       const destination = location.state?.from;
