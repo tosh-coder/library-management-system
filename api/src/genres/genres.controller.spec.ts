@@ -1,31 +1,46 @@
-import { Test, TestingModule } from '@nestjs/testing';
+import { GUARDS_METADATA } from '@nestjs/common/constants';
+
 import { GenresController } from './genres.controller';
-import { GenresService } from './genres.service';
+import { JwtAuthGuard } from '../auth/jwt-auth.guard';
+import { RolesGuard } from '../auth/roles.guard';
+import { ROLES_KEY } from '../auth/decorators/roles.decorator';
 
-describe('GenresController', () => {
-  let controller: GenresController;
+function getHandlerMetadata(methodName: string, metadataKey: string) {
+  const descriptor = Object.getOwnPropertyDescriptor(
+    GenresController.prototype,
+    methodName,
+  );
 
-  beforeEach(async () => {
-    const module: TestingModule = await Test.createTestingModule({
-      controllers: [GenresController],
-      providers: [
-        {
-          provide: GenresService,
-          useValue: {
-            create: jest.fn(),
-            findAll: jest.fn(),
-            findOne: jest.fn(),
-            update: jest.fn(),
-            remove: jest.fn(),
-          },
-        },
-      ],
-    }).compile();
+  if (!descriptor) {
+    throw new Error(`Handler ${methodName} was not found`);
+  }
 
-    controller = module.get<GenresController>(GenresController);
-  });
+  return Reflect.getMetadata(metadataKey, descriptor.value);
+}
 
-  it('should be defined', () => {
-    expect(controller).toBeDefined();
-  });
+describe('GenresController access control', () => {
+  const protectedHandlers = ['create', 'update', 'remove'];
+  const publicHandlers = ['findAll', 'findOne'];
+
+  it.each(protectedHandlers)(
+    '%s requires JWT authentication and librarian role',
+    (methodName) => {
+      expect(getHandlerMetadata(methodName, GUARDS_METADATA)).toEqual([
+        JwtAuthGuard,
+        RolesGuard,
+      ]);
+
+      expect(getHandlerMetadata(methodName, ROLES_KEY)).toEqual([
+        'LIBRARIAN',
+      ]);
+    },
+  );
+
+  it.each(publicHandlers)(
+    '%s remains publicly accessible',
+    (methodName) => {
+      expect(getHandlerMetadata(methodName, GUARDS_METADATA)).toBeUndefined();
+      expect(getHandlerMetadata(methodName, ROLES_KEY)).toBeUndefined();
+    },
+  );
 });
