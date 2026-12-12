@@ -12,6 +12,7 @@ import { BooksModule } from './books/books.module';
 import { UsersModule } from './users/users.module';
 import { BorrowRequestsModule } from './borrow-requests/borrow-requests.module';
 import { BookingsModule } from './bookings/bookings.module';
+import { ReviewsModule } from './reviews/reviews.module';
 
 @Module({
   imports: [
@@ -31,6 +32,7 @@ import { BookingsModule } from './bookings/bookings.module';
     UsersModule,
     BorrowRequestsModule,
     BookingsModule,
+    ReviewsModule,
   ],
   controllers: [AppController],
   providers: [AppService],
