@@ -1,132 +1,464 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# Library Management System – Backend
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+This folder contains the backend I developed for my Library Management System.
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+I used NestJS and TypeScript to build the API, with PostgreSQL for storing application data and Prisma ORM for database operations.
 
-## Description
+The backend handles most of the work behind the application, including user authentication, book management, borrowing requests, reviews, fines and library space reservations. It also checks user permissions and makes sure important operations follow the rules defined by the system.
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+## Technologies Used
 
-## Project setup
+These are the main tools and libraries used in the backend:
 
-```bash
-$ npm install
+| Technology | Purpose |
+|---|---|
+| NestJS | Backend framework |
+| TypeScript | Programming language |
+| PostgreSQL | Relational database |
+| Prisma ORM | Database queries and migrations |
+| Passport.js and JWT | Authentication |
+| class-validator | Request validation |
+| class-transformer | Data transformation |
+| Jest | Automated testing |
+| Oxlint | Code quality checks |
+
+## Project Structure
+
+I organised the backend into separate modules so that each part of the application has its own controllers, services and related files.
+
+```text
+api/
+├── prisma/
+│   ├── migrations/
+│   ├── schema.prisma
+│   └── seed.ts
+├── src/
+│   ├── auth/
+│   ├── bookings/
+│   ├── books/
+│   ├── borrow-requests/
+│   ├── genres/
+│   ├── prisma/
+│   ├── reviews/
+│   ├── users/
+│   ├── app.module.ts
+│   └── main.ts
+├── test/
+├── .env.example
+└── README.md
 ```
 
-## Compile and run the project
+## Setting Up the Backend
+
+### Requirements
+
+Before running the API, make sure you have:
+
+- Node.js and npm.
+- PostgreSQL.
+- Git.
+
+### 1. Install Dependencies
+
+From the `api` directory, run:
 
 ```bash
-# development
-$ npm run start
-
-# watch mode
-$ npm run start:dev
-
-# production mode
-$ npm run start:prod
+npm install
 ```
 
-## Run tests
+### 2. Configure Environment Variables
+
+Create a local environment file:
 
 ```bash
-# unit tests
-$ npm run test
-
-# e2e tests
-$ npm run test:e2e
-
-# test coverage
-$ npm run test:cov
+cp .env.example .env
 ```
 
-## Deployment
+Open `.env` and configure your database connection and JWT secret.
 
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
+```env
+DATABASE_URL="postgresql://DB_USER:DB_PASSWORD@localhost:5432/library_management?schema=public"
+JWT_SECRET="YOUR_OWN_LONG_RANDOM_SECRET"
+```
 
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
+Replace the example database details with your actual PostgreSQL username, password and database name.
+
+You can generate a random JWT secret using:
 
 ```bash
-$ npm install -g @nestjs/mau
-$ mau deploy
+openssl rand -hex 32
 ```
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
+Keep your actual `.env` file private. It should not be uploaded to GitHub.
 
-## Observability
+### 3. Set Up the Database
 
-In production applications, observability is essential for understanding how your system behaves, detecting issues early, and maintaining reliable performance.
+The database structure is defined in `prisma/schema.prisma`.
 
-[NestJS Observe](https://observe.nestjs.com) automatically instruments your NestJS application, giving you deep visibility into your system with minimal setup:
-
-- **Distributed tracing:** Follow requests across services and understand how they flow through your system.
-- **Waterfall analysis:** Visualize request execution and identify slow operations, bottlenecks, and unexpected delays.
-- **Performance analysis:** Analyze application performance in real time and quickly pinpoint areas that need optimization.
-- **Metrics:** Track key application and infrastructure metrics to understand system health and performance trends.
-- **Logging:** Centralize and correlate logs with traces and other telemetry to make debugging easier.
-- **Error tracking:** Detect errors quickly and investigate their root causes with the surrounding context.
-- **SLA monitoring:** Track service-level objectives and identify when your application is approaching or exceeding defined thresholds.
-- **Alarms and alerts:** Set up alerts for critical errors, performance degradation, SLA violations, and other anomalies so your team can react quickly.
-
-To add it to this project, run this and approve the code it prints at [observe.nestjs.com/link](https://observe.nestjs.com/link) - signing up for free if you have no account:
+To create the database tables and apply the migrations, run:
 
 ```bash
-$ npx @nestjs/observe link
+npx prisma migrate dev
 ```
 
-It installs `@nestjs/observe`, wires it into `AppModule` and `main.ts`, and writes the app key and secret into `.env`, which every `nest start` script (`start`, `start:dev`, `start:debug`) then loads. In production, set `OBSERVE_APP_KEY` and `OBSERVE_APP_SECRET` in the environment instead.
-
-Or do it by hand:
+Generate the Prisma client:
 
 ```bash
-$ npm install @nestjs/observe
+npx prisma generate
 ```
 
-Then follow the [setup guide](https://docs.nestjs.com/observability/sdk) - it takes a single import and an app key.
+Add the sample records:
 
-The free plan needs no payment details and covers 300,000 events a month. You can also browse the [live demo](https://www.observe-demo.nestjs.com/dashboard) first - the whole dashboard over a busy service's data, with nothing to install.
+```bash
+npx prisma db seed
+```
 
-## Resources
+The seed script creates demonstration users, genres, books and library spaces.
 
-Check out a few resources that may come in handy when working with NestJS:
+### 4. Start the API
 
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Auto-instrument your application with [NestJS Observe](https://observe.nestjs.com). Distributed tracing, metrics, and logging made easy. Error tracking and performance monitoring for your NestJS applications.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
+For development, run:
 
-## Support
+```bash
+npm run start:dev
+```
 
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
+The API normally runs at:
 
-## Stay in touch
+```text
+http://localhost:3000
+```
 
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
+The port can also be configured using the `PORT` environment variable.
 
-## License
+For a production build, run:
 
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+```bash
+npm run build
+npm run start:prod
+```
+
+## Authentication and User Roles
+
+I used JWT authentication to protect endpoints that require a signed-in user.
+
+Users can register and log in through the authentication controller. After a successful login, the API returns an access token that the frontend sends with protected requests.
+
+The expected request header is:
+
+```http
+Authorization: Bearer YOUR_ACCESS_TOKEN
+```
+
+The system has two user roles:
+
+| Role | Description |
+|---|---|
+| PATRON | Can use the regular library services and manage personal records. |
+| LIBRARIAN | Has additional permissions for managing library records and activities. |
+
+I used authentication guards and role guards to check these permissions on the backend. This is important because access restrictions should not depend only on whether a button or page is visible in the frontend.
+
+Login requests are also rate limited to five attempts per minute.
+
+## API Endpoints
+
+The following sections describe the main endpoints available in the application.
+
+All endpoints are relative to:
+
+```text
+http://localhost:3000
+```
+
+### 1. Authentication and User Profile
+
+| Method | Endpoint | Access | Description |
+|---|---|---|---|
+| POST | `/auth/register` | Public | Create a user account. |
+| POST | `/auth/login` | Public | Sign in and receive an access token. |
+| GET | `/users/profile` | Authenticated | Retrieve the signed-in user's profile. |
+
+The profile endpoint returns information about the authenticated user, including their ID, email and role.
+
+### 2. Books
+
+| Method | Endpoint | Access | Description |
+|---|---|---|---|
+| GET | `/books` | Public | Retrieve the book catalogue. |
+| GET | `/books/:id` | Public | Retrieve a particular book. |
+| POST | `/books` | Librarian | Add a new book. |
+| PATCH | `/books/:id` | Librarian | Update book information. |
+| DELETE | `/books/:id` | Librarian | Remove a book. |
+
+The catalogue supports several query parameters:
+
+| Parameter | Purpose |
+|---|---|
+| `search` | Search by title or author. |
+| `genreId` | Filter by genre. |
+| `page` | Select the results page. |
+| `limit` | Set the number of results per page. |
+
+For example:
+
+```http
+GET /books?search=things&page=1&limit=12
+```
+
+The maximum page size is 100 books.
+
+### 3. Genres
+
+| Method | Endpoint | Access | Description |
+|---|---|---|---|
+| GET | `/genres` | Public | List all genres. |
+| GET | `/genres/:id` | Public | Retrieve one genre. |
+| POST | `/genres` | Librarian | Create a genre. |
+| PATCH | `/genres/:id` | Librarian | Update a genre. |
+| DELETE | `/genres/:id` | Librarian | Delete a genre. |
+
+Genres are used to organise the books in the catalogue.
+
+### 4. Reviews and Ratings
+
+| Method | Endpoint | Access | Description |
+|---|---|---|---|
+| GET | `/reviews/books/:bookId` | Public | Retrieve reviews for a book. |
+| POST | `/reviews/books/:bookId` | Authenticated | Submit a review. |
+| PATCH | `/reviews/:id` | Review owner | Edit a review. |
+| DELETE | `/reviews/:id` | Review owner or librarian | Delete a review. |
+
+A review accepts a rating and an optional comment.
+
+Example request:
+
+```json
+{
+  "rating": 5,
+  "comment": "An excellent book."
+}
+```
+
+Ratings must be whole numbers between 1 and 5.
+
+Each user can review a particular book only once. Attempting to submit another review for the same book results in a conflict response.
+
+The review endpoint supports pagination through the `page` and `limit` query parameters.
+
+For example:
+
+```http
+GET /reviews/books/1?page=1&limit=10
+```
+
+The response includes the reviews, average rating, total review count and pagination information. The maximum page size is 50.
+
+### 5. Borrowing Requests
+
+| Method | Endpoint | Access | Description |
+|---|---|---|---|
+| POST | `/borrow-requests` | Authenticated | Submit a borrowing request. |
+| GET | `/borrow-requests/mine` | Authenticated | View personal borrowing requests. |
+| GET | `/borrow-requests` | Librarian | View all borrowing requests. |
+| PATCH | `/borrow-requests/:id` | Librarian | Change a borrowing status. |
+
+A user can request a single book:
+
+```json
+{
+  "bookId": 1
+}
+```
+
+Or submit several books together:
+
+```json
+{
+  "bookIds": [1, 2, 3]
+}
+```
+
+Librarians can filter requests by status:
+
+```http
+GET /borrow-requests?status=PENDING
+```
+
+The borrowing process uses the following statuses:
+
+- `PENDING`
+- `APPROVED`
+- `BORROWED`
+- `OVERDUE`
+- `RETURNED`
+- `REJECTED`
+
+The backend does not allow arbitrary changes between these statuses.
+
+| Current status | Allowed next statuses |
+|---|---|
+| PENDING | APPROVED, REJECTED |
+| APPROVED | BORROWED, REJECTED |
+| BORROWED | OVERDUE, RETURNED |
+| OVERDUE | RETURNED |
+| RETURNED | No further changes |
+| REJECTED | No further changes |
+
+When a request becomes `BORROWED`, the system assigns a due date 14 days from the borrowing date.
+
+The service also checks available book copies before allowing a request to acquire a copy.
+
+#### Fine Calculation
+
+The application uses a daily fine rate of KES 10.
+
+```text
+Fine = Number of late days × KES 10
+```
+
+Late days are rounded up to whole days. When a book is returned, the backend calculates the applicable fine using its due date and return date.
+
+### 6. Library Space Bookings
+
+| Method | Endpoint | Access | Description |
+|---|---|---|---|
+| POST | `/bookings` | Authenticated | Create a space reservation. |
+| GET | `/bookings/mine` | Authenticated | View personal reservations. |
+| GET | `/bookings` | Librarian | View all reservations. |
+| PATCH | `/bookings/:id/cancel` | Booking owner or librarian | Cancel a confirmed reservation. |
+
+A booking can be submitted using a space name:
+
+```json
+{
+  "space": "Study Room A",
+  "date": "YYYY-MM-DD",
+  "startTime": "09:00",
+  "endTime": "10:00"
+}
+```
+
+Alternatively, the request can use `spaceId` instead of `space`. Exactly one of these identifiers must be supplied.
+
+The date uses the `YYYY-MM-DD` format, while times use the 24-hour `HH:mm` format.
+
+The backend checks that:
+
+- The selected space exists.
+- The date is valid and not in the past.
+- The start time is in the future.
+- The end time is later than the start time.
+- The requested period does not overlap another confirmed booking.
+
+Booking dates and times are converted using the `Africa/Nairobi` time zone.
+
+I used PostgreSQL transaction-scoped advisory locks when checking and creating bookings. This helps prevent two simultaneous requests for the same space from both being accepted.
+
+When another confirmed booking occupies the requested time, the API returns `409 Conflict`.
+
+#### Cancelling a Booking
+
+A patron can cancel their own confirmed reservation. A librarian can cancel a confirmed reservation belonging to any patron.
+
+Example:
+
+```http
+PATCH /bookings/1/cancel
+Authorization: Bearer YOUR_ACCESS_TOKEN
+```
+
+No request body is required.
+
+Bookings use two statuses:
+
+- `CONFIRMED`
+- `CANCELLED`
+
+A cancelled booking cannot be cancelled again.
+
+## Database Structure
+
+The main Prisma models used in this project are:
+
+| Model | Description |
+|---|---|
+| User | Stores user accounts and roles. |
+| Genre | Stores book categories. |
+| Book | Contains book information and inventory details. |
+| Review | Stores book ratings and comments. |
+| BorrowRequest | Tracks borrowing requests, due dates, returns and fines. |
+| Space | Stores information about library spaces. |
+| Booking | Stores reservations made by patrons. |
+
+The database also has constraints to help maintain data consistency. These include unique email addresses, unique ISBNs, one review per user for each book, and a rating range between 1 and 5.
+
+## Request Validation and Error Responses
+
+I configured a global NestJS `ValidationPipe` to validate incoming request data.
+
+It also rejects properties that are not part of the expected DTO, helping prevent unexpected input from reaching the application services.
+
+Some common HTTP response codes used by the API are:
+
+| Code | Meaning |
+|---|---|
+| 400 | Invalid input or validation error. |
+| 401 | Authentication is missing or invalid. |
+| 403 | The user does not have permission. |
+| 404 | The requested record was not found. |
+| 409 | A conflict occurred, such as an occupied booking slot or invalid status transition. |
+
+These responses allow the frontend to display useful messages when an operation cannot be completed.
+
+## Running the Tests
+
+I used Jest to test the backend services, controllers and business rules.
+
+To run the test suite:
+
+```bash
+npm test -- --runInBand
+```
+
+To run linting:
+
+```bash
+npm run lint
+```
+
+To compile the backend:
+
+```bash
+npm run build
+```
+
+To validate the Prisma schema:
+
+```bash
+npx prisma validate
+```
+
+To check the migration status:
+
+```bash
+npx prisma migrate status
+```
+
+End-to-end tests can be run using:
+
+```bash
+npm run test:e2e
+```
+
+The automated tests cover authentication, books, genres, reviews, borrowing rules, fine calculation, booking operations and booking-time validation.
+
+## A Note About Development
+
+I worked on the backend in separate modules so that authentication, books, borrowing, reviews and reservations could be developed and tested independently.
+
+As the application grew, I added database constraints, validation rules and transaction handling to protect important operations, especially borrowing and space reservations.
+
+The backend is connected to the React client through REST API endpoints. Its main purpose is to keep the application's data and business rules in one place rather than relying on frontend checks alone.
+
+For an overview of the entire project and instructions for running both the frontend and backend, see the main `README.md` in the repository root.
