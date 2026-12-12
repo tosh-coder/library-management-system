@@ -134,43 +134,77 @@ const spaces = [
 ];
 
 async function main() {
-  const hashedLibrarianPassword = await bcrypt.hash(
-    'LibrarianDemo123!',
-    10,
-  );
+  if (process.env.NODE_ENV !== 'production') {
+    const hashedLibrarianPassword = await bcrypt.hash(
+      'LibrarianDemo123!',
+      10,
+    );
 
-  const hashedPatronPassword = await bcrypt.hash(
-    'PatronDemo123!',
-    10,
-  );
+    const hashedPatronPassword = await bcrypt.hash(
+      'PatronDemo123!',
+      10,
+    );
 
-  await prisma.user.upsert({
-    where: { email: 'librarian@library.local' },
-    update: {
-      password: hashedLibrarianPassword,
-      role: 'LIBRARIAN',
-    },
-    create: {
-      email: 'librarian@library.local',
-      name: 'Demo Librarian',
-      password: hashedLibrarianPassword,
-      role: 'LIBRARIAN',
-    },
-  });
+    await prisma.user.upsert({
+      where: { email: 'librarian@library.local' },
+      update: {
+        password: hashedLibrarianPassword,
+        role: 'LIBRARIAN',
+      },
+      create: {
+        email: 'librarian@library.local',
+        name: 'Demo Librarian',
+        password: hashedLibrarianPassword,
+        role: 'LIBRARIAN',
+      },
+    });
 
-  await prisma.user.upsert({
-    where: { email: 'patron@library.local' },
-    update: {
-      password: hashedPatronPassword,
-      role: 'PATRON',
-    },
-    create: {
-      email: 'patron@library.local',
-      name: 'Demo Patron',
-      password: hashedPatronPassword,
-      role: 'PATRON',
-    },
-  });
+    await prisma.user.upsert({
+      where: { email: 'patron@library.local' },
+      update: {
+        password: hashedPatronPassword,
+        role: 'PATRON',
+      },
+      create: {
+        email: 'patron@library.local',
+        name: 'Demo Patron',
+        password: hashedPatronPassword,
+        role: 'PATRON',
+      },
+    });
+
+  } else {
+    console.log('Skipping demo accounts in production.');
+
+    const email = process.env.BOOTSTRAP_LIBRARIAN_EMAIL?.trim();
+    const name = process.env.BOOTSTRAP_LIBRARIAN_NAME?.trim();
+    const password = process.env.BOOTSTRAP_LIBRARIAN_PASSWORD;
+
+    if (!email || !name || !password || password.length < 16) {
+      throw new Error(
+        'Production seeding requires a librarian email, name, and password of at least 16 characters.',
+      );
+    }
+
+    const hashedPassword = await bcrypt.hash(password, 10);
+
+    await prisma.user.upsert({
+      where: { email },
+      update: {
+        name,
+        password: hashedPassword,
+        role: 'LIBRARIAN',
+      },
+      create: {
+        email,
+        name,
+        password: hashedPassword,
+        role: 'LIBRARIAN',
+      },
+    });
+
+    console.log('Production librarian account ensured.');
+  }
 
   for (const genre of genres) {
     await prisma.genre.upsert({
@@ -214,7 +248,10 @@ async function main() {
   }
 
   console.log('Library seed completed.');
-  console.log('Seeded 4 genres, 16 books, 2 demo users and 4 spaces.');
+  console.log('Seeded 4 genres, 16 books and 4 spaces.');
+  if (process.env.NODE_ENV !== 'production') {
+    console.log('Seeded 2 demo users.');
+  }
 }
 
 main()
