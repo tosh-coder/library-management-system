@@ -1774,3 +1774,177 @@ a {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* BOOKING HISTORY AND CANCELLATION */
+
+.booking-history-section {
+  margin-top: 30px;
+  padding: clamp(22px, 4vw, 32px);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-white);
+  box-shadow: var(--shadow-card);
+}
+
+.booking-history-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 22px;
+}
+
+.booking-history-heading h2 {
+  margin: 0 0 7px;
+  color: var(--color-navy);
+  font-family: var(--font-heading);
+  font-size: 1.7rem;
+  font-weight: 400;
+}
+
+.booking-history-heading p {
+  margin: 0;
+  color: var(--color-muted);
+}
+
+.booking-history-heading > button {
+  width: auto;
+  min-height: 40px;
+  padding: 8px 18px;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-white);
+  color: var(--color-navy);
+  cursor: pointer;
+}
+
+.booking-history-list {
+  display: grid;
+  gap: 14px;
+}
+
+.booking-history-card {
+  padding: 20px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-white);
+}
+
+.booking-history-card-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 15px;
+}
+
+.booking-history-card-heading h3 {
+  margin: 0 0 5px;
+  color: var(--color-navy);
+  font-family: var(--font-heading);
+  font-size: 1.35rem;
+  font-weight: 400;
+}
+
+.booking-history-card-heading small {
+  color: var(--color-muted);
+}
+
+.booking-history-card > p {
+  margin: 8px 0;
+  color: var(--color-muted);
+  font-size: 0.9rem;
+}
+
+.booking-history-card > p strong {
+  color: var(--color-navy);
+}
+
+.booking-status-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 11px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.booking-status-confirmed {
+  background: #eaf5ee;
+  color: #286644;
+}
+
+.booking-status-cancelled {
+  background: #fceeed;
+  color: #a13c36;
+}
+
+.booking-cancel-button,
+.booking-admin-cancel-button {
+  min-height: 36px;
+  padding: 8px 14px;
+  border: 1px solid #e7c5c2;
+  border-radius: 999px;
+  background: #fff7f6;
+  color: #a13c36;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.booking-cancel-button {
+  margin-top: 12px;
+}
+
+.booking-cancel-button:hover,
+.booking-admin-cancel-button:hover {
+  border-color: #a13c36;
+  background: #a13c36;
+  color: #fff;
+}
+
+.booking-cancel-button:disabled,
+.booking-admin-cancel-button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.booking-final-label {
+  color: var(--color-muted);
+  font-size: 0.78rem;
+}
+
+.booking-empty-state {
+  padding: 28px 18px;
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius-md);
+  color: var(--color-muted);
+  text-align: center;
+}
+
+.booking-empty-state h3 {
+  margin: 0 0 7px;
+  color: var(--color-navy);
+  font-family: var(--font-heading);
+  font-size: 1.35rem;
+  font-weight: 400;
+}
+
+.booking-empty-state p {
+  margin: 0;
+}
+
+@media (max-width: 600px) {
+  .booking-history-heading {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .booking-history-heading > button,
+  .booking-cancel-button {
+    width: 100%;
+  }
+}
