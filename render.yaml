@@ -3,6 +3,7 @@ services:
     name: library-management-api
     runtime: node
     plan: free
+    region: frankfurt
     rootDir: api
     buildCommand: npm ci --include=dev && npx prisma generate && npm run build && npx prisma migrate deploy && npx prisma db seed
     startCommand: npm run start:prod
@@ -11,6 +12,8 @@ services:
       - key: NODE_ENV
         value: production
       - key: DATABASE_URL
+        sync: false
+      - key: DIRECT_URL
         sync: false
       - key: JWT_SECRET
         generateValue: true
