@@ -1,25 +1,51 @@
-
 import {
   ConflictException,
+  ForbiddenException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { BookingStatus } from '@prisma/client';
+
+import { BookingStatus, Prisma } from '@prisma/client';
+
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateBookingDto } from './dto/create-booking.dto';
+import { createNairobiBookingWindow } from './booking-time';
 
 @Injectable()
 export class BookingsService {
   constructor(private prisma: PrismaService) {}
 
+  private async acquireSpaceLock(
+    tx: Prisma.TransactionClient,
+    spaceId: number,
+  ): Promise<void> {
+    await tx.$queryRaw<{ locked: boolean }[]>`
+      WITH acquired AS MATERIALIZED (
+        SELECT pg_advisory_xact_lock(
+          hashtext('library-booking'),
+          ${spaceId}::int4
+        )
+      )
+      SELECT TRUE AS locked
+      FROM acquired
+    `;
+  }
+
   async create(userId: number, dto: CreateBookingDto) {
-    const space = dto.spaceId !== undefined
-      ? await this.prisma.space.findUnique({
-          where: { id: dto.spaceId },
-        })
-      : await this.prisma.space.findUnique({
-          where: { name: dto.space! },
-        });
+    const window = createNairobiBookingWindow(
+      dto.date,
+      dto.startTime,
+      dto.endTime,
+    );
+
+    const space =
+      dto.spaceId !== undefined
+        ? await this.prisma.space.findUnique({
+            where: { id: dto.spaceId },
+          })
+        : await this.prisma.space.findUnique({
+            where: { name: dto.space!.trim() },
+          });
 
     if (!space) {
       throw new NotFoundException(
@@ -27,71 +53,126 @@ export class BookingsService {
       );
     }
 
-    const [year, month, day] = dto.date.split('-').map(Number);
-    const [startHour, startMinute] = dto.startTime.split(':').map(Number);
-    const [endHour, endMinute] = dto.endTime.split(':').map(Number);
+    return this.prisma.$transaction(async (tx) => {
+      // Serialize booking operations for this particular space.
+      await this.acquireSpaceLock(tx, space.id);
 
-    const date = new Date(year, month - 1, day);
-    const startTime = new Date(
-      year,
-      month - 1,
-      day,
-      startHour,
-      startMinute,
-    );
-    const endTime = new Date(
-      year,
-      month - 1,
-      day,
-      endHour,
-      endMinute,
-    );
+      const existingBooking = await tx.booking.findFirst({
+        where: {
+          spaceId: space.id,
+          status: BookingStatus.CONFIRMED,
+          startTime: { lt: window.endTime },
+          endTime: { gt: window.startTime },
+        },
+      });
 
-    if (date < new Date(new Date().setHours(0, 0, 0, 0))) {
-      throw new ConflictException('The booking date cannot be in the past.');
-    }
+      if (existingBooking) {
+        throw new ConflictException(
+          'That slot is already booked. Please choose another time.',
+        );
+      }
 
-    const existingBooking = await this.prisma.booking.findFirst({
-      where: {
-        spaceId: space.id,
-        status: BookingStatus.CONFIRMED,
-        startTime: { lt: endTime },
-        endTime: { gt: startTime },
-      },
+      return tx.booking.create({
+        data: {
+          userId,
+          spaceId: space.id,
+          date: window.date,
+          startTime: window.startTime,
+          endTime: window.endTime,
+        },
+        include: {
+          space: true,
+        },
+      });
     });
+  }
 
-    if (existingBooking) {
-      throw new ConflictException('That slot is already booked');
-    }
+  async cancel(
+    id: number,
+    userId: number,
+    isLibrarian: boolean,
+  ) {
+    return this.prisma.$transaction(async (tx) => {
+      const initialBooking = await tx.booking.findUnique({
+        where: { id },
+      });
 
-    return this.prisma.booking.create({
-      data: {
-        userId,
-        spaceId: space.id,
-        date,
-        startTime,
-        endTime,
-      },
-      include: { space: true },
+      if (!initialBooking) {
+        throw new NotFoundException(
+          `Booking with ID ${id} not found`,
+        );
+      }
+
+      if (
+        !isLibrarian &&
+        initialBooking.userId !== userId
+      ) {
+        throw new ForbiddenException(
+          'You can only cancel your own bookings.',
+        );
+      }
+
+      await this.acquireSpaceLock(
+        tx,
+        initialBooking.spaceId,
+      );
+
+      // Read again after obtaining the lock.
+      const booking = await tx.booking.findUnique({
+        where: { id },
+      });
+
+      if (!booking) {
+        throw new NotFoundException(
+          `Booking with ID ${id} not found`,
+        );
+      }
+
+      if (booking.status !== BookingStatus.CONFIRMED) {
+        throw new ConflictException(
+          'Only confirmed bookings can be cancelled.',
+        );
+      }
+
+      return tx.booking.update({
+        where: { id },
+        data: {
+          status: BookingStatus.CANCELLED,
+        },
+        include: {
+          space: true,
+        },
+      });
     });
   }
 
   async findAll() {
     return this.prisma.booking.findMany({
       include: {
-        user: { select: { id: true, name: true, email: true } },
+        user: {
+          select: {
+            id: true,
+            name: true,
+            email: true,
+          },
+        },
         space: true,
       },
-      orderBy: { date: 'asc' },
+      orderBy: {
+        date: 'asc',
+      },
     });
   }
 
   async findMine(userId: number) {
     return this.prisma.booking.findMany({
       where: { userId },
-      include: { space: true },
-      orderBy: { date: 'asc' },
+      include: {
+        space: true,
+      },
+      orderBy: {
+        date: 'asc',
+      },
     });
   }
 }
-

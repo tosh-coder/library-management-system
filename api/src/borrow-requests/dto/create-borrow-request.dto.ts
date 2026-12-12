@@ -3,7 +3,6 @@ import {
   ArrayUnique,
   IsArray,
   IsInt,
-  IsOptional,
   Min,
   ValidateIf,
 } from 'class-validator';

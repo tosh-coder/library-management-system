@@ -1,12 +1,15 @@
-
 import {
   Body,
   Controller,
   Get,
+  Param,
+  ParseIntPipe,
+  Patch,
   Post,
   Req,
   UseGuards,
 } from '@nestjs/common';
+
 import { Request } from 'express';
 
 import { BookingsService } from './bookings.service';
@@ -45,6 +48,19 @@ export class BookingsController {
   @UseGuards(JwtAuthGuard)
   findMine(@Req() req: AuthenticatedRequest) {
     return this.bookingsService.findMine(req.user.userId);
+  }
+
+  @Patch(':id/cancel')
+  @UseGuards(JwtAuthGuard)
+  cancel(
+    @Param('id', ParseIntPipe) id: number,
+    @Req() req: AuthenticatedRequest,
+  ) {
+    return this.bookingsService.cancel(
+      id,
+      req.user.userId,
+      req.user.role === 'LIBRARIAN',
+    );
   }
 
   @Get()
