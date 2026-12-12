@@ -2,8 +2,12 @@ import { useEffect, useState } from 'react';
 import { apiRequest } from '../api';
 import BookCard from './BookCard';
 
+const PAGE_SIZE = 12;
+
 function BookGrid({ search, genreId, sortBy }) {
   const [books, setBooks] = useState([]);
+  const [meta, setMeta] = useState(null);
+  const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -11,11 +15,14 @@ function BookGrid({ search, genreId, sortBy }) {
     const controller = new AbortController();
 
     async function fetchBooks() {
-      setLoading(true);
-      setError('');
-
       try {
-        const params = new URLSearchParams();
+        setLoading(true);
+        setError('');
+
+        const params = new URLSearchParams({
+          page: String(page),
+          limit: String(PAGE_SIZE),
+        });
 
         if (genreId) {
           params.set('genreId', genreId);
@@ -25,14 +32,13 @@ function BookGrid({ search, genreId, sortBy }) {
           params.set('search', search.trim());
         }
 
-        const query = params.toString();
-        const endpoint = query ? `/books?${query}` : '/books';
-
-        const response = await apiRequest(endpoint, {
-          signal: controller.signal,
-        });
+        const response = await apiRequest(
+          `/books?${params.toString()}`,
+          { signal: controller.signal },
+        );
 
         setBooks(response.data || []);
+        setMeta(response.meta || null);
       } catch (err) {
         if (err.name !== 'AbortError') {
           setError('Unable to load books. Please try again.');
@@ -47,13 +53,13 @@ function BookGrid({ search, genreId, sortBy }) {
     fetchBooks();
 
     return () => controller.abort();
-  }, [search, genreId]);
+  }, [search, genreId, page]);
 
-  const sortedBooks = [...books].sort((a, b) => {
-    return String(a[sortBy] || '').localeCompare(
-      String(b[sortBy] || '')
-    );
-  });
+  const sortedBooks = [...books].sort((a, b) =>
+    String(a[sortBy] || '').localeCompare(
+      String(b[sortBy] || ''),
+    ),
+  );
 
   if (loading) {
     return (
@@ -74,15 +80,60 @@ function BookGrid({ search, genreId, sortBy }) {
   }
 
   if (books.length === 0) {
-    return <p className="empty-message">No books found</p>;
+    return (
+      <div className="empty-message">
+        <h3>No books found</h3>
+        <p>Try a different search term or genre.</p>
+      </div>
+    );
   }
 
+  const totalPages = meta?.totalPages ?? 1;
+  const totalBooks = meta?.total ?? books.length;
+  const firstResult = (page - 1) * PAGE_SIZE + 1;
+  const lastResult = Math.min(page * PAGE_SIZE, totalBooks);
+
   return (
-    <div className="book-grid">
-      {sortedBooks.map((book) => (
-        <BookCard key={book.id} book={book} />
-      ))}
-    </div>
+    <>
+      <div className="catalog-results-heading">
+        <p>
+          Showing <strong>{firstResult}–{lastResult}</strong> of{' '}
+          <strong>{totalBooks}</strong> books
+        </p>
+      </div>
+
+      <div className="book-grid">
+        {sortedBooks.map((book) => (
+          <BookCard key={book.id} book={book} />
+        ))}
+      </div>
+
+      {totalPages > 1 && (
+        <nav className="catalog-pagination" aria-label="Book pages">
+          <button
+            type="button"
+            className="pagination-button"
+            disabled={page === 1}
+            onClick={() => setPage((current) => current - 1)}
+          >
+            ← Previous
+          </button>
+
+          <span className="pagination-status" aria-live="polite">
+            Page {page} of {totalPages}
+          </span>
+
+          <button
+            type="button"
+            className="pagination-button"
+            disabled={page >= totalPages}
+            onClick={() => setPage((current) => current + 1)}
+          >
+            Next →
+          </button>
+        </nav>
+      )}
+    </>
   );
 }
 

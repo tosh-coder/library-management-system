@@ -47,8 +47,20 @@ function HomePage() {
   return (
     <main className="catalog-page">
       <header className="catalog-header">
-        <h1>Library Catalog</h1>
-        <p>Discover and explore books in our collection.</p>
+        <span className="catalog-eyebrow">
+          DISCOVER · EXPLORE · ENJOY
+        </span>
+
+        <h1>Find your next great read.</h1>
+
+        <p>
+          Explore stories, discover new authors, and find the books
+          that inspire your next chapter.
+        </p>
+
+        <span className="catalog-hero-note">
+          A place for every story.
+        </span>
       </header>
 
       <section className="catalog-controls">
@@ -93,6 +105,7 @@ function HomePage() {
       </section>
 
       <BookGrid
+        key={`${search}:${genreId}`}
         search={search}
         genreId={genreId}
         sortBy={sortBy}

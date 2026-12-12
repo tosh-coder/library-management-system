@@ -1,6 +1,22 @@
-
 import { useEffect, useState } from 'react';
 import { apiRequest, authHeaders } from '../api';
+
+const NEXT_STATUSES = {
+  PENDING: ['APPROVED', 'REJECTED'],
+  APPROVED: ['BORROWED', 'REJECTED'],
+  BORROWED: ['OVERDUE', 'RETURNED'],
+  OVERDUE: ['RETURNED'],
+  RETURNED: [],
+  REJECTED: [],
+};
+
+const STATUS_LABELS = {
+  APPROVED: 'Approve request',
+  REJECTED: 'Reject request',
+  BORROWED: 'Mark as borrowed',
+  OVERDUE: 'Mark as overdue',
+  RETURNED: 'Mark as returned',
+};
 
 function AdminBorrowRequestsPage() {
   const [requests, setRequests] = useState([]);
@@ -102,7 +118,7 @@ function AdminBorrowRequestsPage() {
           <p>Review and manage library borrowing requests.</p>
         </div>
 
-        <button type="button" onClick={loadRequests}>
+        <button type="button" onClick={loadRequests} disabled={loading}>
           Refresh
         </button>
       </header>
@@ -128,54 +144,72 @@ function AdminBorrowRequestsPage() {
             </thead>
 
             <tbody>
-              {requests.map((request) => (
-                <tr key={request.id}>
-                  <td>{request.id}</td>
+              {requests.map((request) => {
+                const availableActions =
+                  NEXT_STATUSES[request.status] || [];
 
-                  <td>
-                    {request.user?.name}
-                    <br />
-                    <small>{request.user?.email}</small>
-                  </td>
+                return (
+                  <tr key={request.id}>
+                    <td>{request.id}</td>
 
-                  <td>{request.book?.title}</td>
+                    <td>
+                      {request.user?.name}
+                      <br />
+                      <small>{request.user?.email}</small>
+                    </td>
 
-                  <td>
-                    {new Date(request.requestedAt).toLocaleDateString()}
-                  </td>
+                    <td>{request.book?.title}</td>
 
-                  <td>
-                    {request.dueDate
-                      ? new Date(request.dueDate).toLocaleDateString()
-                      : 'Not set'}
-                  </td>
+                    <td>
+                      {new Date(request.requestedAt).toLocaleDateString()}
+                    </td>
 
-                  <td>{request.status}</td>
+                    <td>
+                      {request.dueDate
+                        ? new Date(request.dueDate).toLocaleDateString()
+                        : 'Not set'}
+                    </td>
 
-                  <td>{request.fineAmount}</td>
+                    <td>{request.status}</td>
 
-                  <td>
-                    <select
-                      value={request.status}
-                      disabled={updatingId === request.id}
-                      onChange={(event) =>
-                        handleStatusChange(request.id, event.target.value)
-                      }
-                    >
-                      <option value="PENDING">Pending</option>
-                      <option value="APPROVED">Approved</option>
-                      <option value="BORROWED">Borrowed</option>
-                      <option value="RETURNED">Returned</option>
-                      <option value="OVERDUE">Overdue</option>
-                      <option value="REJECTED">Rejected</option>
-                    </select>
+                    <td>{request.fineAmount}</td>
 
-                    {updatingId === request.id && (
-                      <small> Updating...</small>
-                    )}
-                  </td>
-                </tr>
-              ))}
+                    <td>
+                      {availableActions.length > 0 ? (
+                        <>
+                          <select
+                            value=""
+                            disabled={updatingId === request.id}
+                            aria-label={`Update borrowing status for request ${request.id}`}
+                            onChange={(event) =>
+                              handleStatusChange(
+                                request.id,
+                                event.target.value
+                              )
+                            }
+                          >
+                            <option value="" disabled>
+                              Choose action...
+                            </option>
+
+                            {availableActions.map((status) => (
+                              <option key={status} value={status}>
+                                {STATUS_LABELS[status]}
+                              </option>
+                            ))}
+                          </select>
+
+                          {updatingId === request.id && (
+                            <small> Updating...</small>
+                          )}
+                        </>
+                      ) : (
+                        <span>No further actions</span>
+                      )}
+                    </td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </div>
@@ -185,4 +219,3 @@ function AdminBorrowRequestsPage() {
 }
 
 export default AdminBorrowRequestsPage;
-
